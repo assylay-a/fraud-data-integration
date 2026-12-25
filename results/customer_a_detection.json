@@ -1,0 +1,721 @@
+{
+  "rules": [
+    {
+      "id": "risky_merchant_rate",
+      "threshold": 0.2,
+      "when": "merchant_frauds_60d >= 3 and merchant_frauds_60d / merchant_payments_60d >= 0.2",
+      "description": "Merchant where at least 0.2 of recent payments were fraud",
+      "extra_alerts": 803,
+      "extra_frauds": 601,
+      "extra_precision": 0.7484433374844334
+    },
+    {
+      "id": "foreign_amount",
+      "threshold": 400,
+      "when": "is_foreign and amount >= 400",
+      "description": "Foreign payment of at least 400",
+      "extra_alerts": 171,
+      "extra_frauds": 51,
+      "extra_precision": 0.2982456140350877
+    },
+    {
+      "id": "foreign_risky_merchant",
+      "threshold": 5,
+      "when": "is_foreign and merchant_frauds_60d >= 5",
+      "description": "Foreign merchant with at least 5 confirmed frauds in 60 days",
+      "extra_alerts": 1742,
+      "extra_frauds": 543,
+      "extra_precision": 0.31171067738231917
+    }
+  ],
+  "split": {
+    "New model": {
+      "rules": 0,
+      "threshold": 0.004799542398792941,
+      "frauds_caught": 586
+    },
+    "Old model": {
+      "rules": 2,
+      "threshold": 0.024672720478436563,
+      "frauds_caught": 334
+    }
+  },
+  "test": {
+    "Rules only": {
+      "payments": 1348518,
+      "frauds": 2036,
+      "alerts": 4603,
+      "alert_rate": 0.003413376758782604,
+      "frauds_caught": 1778,
+      "recall": 0.8732809430255403,
+      "precision": 0.38626982402780796,
+      "false_alarms_per_fraud": 1.5888638920134983,
+      "value_recall": 0.8950857644363266
+    },
+    "New model": {
+      "payments": 1348518,
+      "frauds": 2036,
+      "alerts": 4396,
+      "alert_rate": 0.003259874914535809,
+      "frauds_caught": 2009,
+      "recall": 0.9867387033398821,
+      "precision": 0.4570063694267516,
+      "false_alarms_per_fraud": 1.1881533101045296,
+      "value_recall": 0.9808669029754222
+    },
+    "Old model": {
+      "payments": 1348518,
+      "frauds": 2036,
+      "alerts": 3758,
+      "alert_rate": 0.002786762950142304,
+      "frauds_caught": 3,
+      "recall": 0.0014734774066797642,
+      "precision": 0.0007982969664715274,
+      "false_alarms_per_fraud": 1251.6666666666667,
+      "value_recall": 0.0014696236917407731
+    },
+    "Old model plus rules": {
+      "payments": 1348518,
+      "frauds": 2036,
+      "alerts": 3713,
+      "alert_rate": 0.002753392984001697,
+      "frauds_caught": 884,
+      "recall": 0.43418467583497056,
+      "precision": 0.23808241314301104,
+      "false_alarms_per_fraud": 3.2002262443438916,
+      "value_recall": 0.5580982188144895
+    }
+  },
+  "quality": {
+    "New model, test period": {
+      "average_precision": 0.9182068387980576,
+      "roc_auc": 0.9983837587983663,
+      "fraud_rate": 0.0015098055791617168
+    },
+    "Old model, test period": {
+      "average_precision": 0.0031181775356316725,
+      "roc_auc": 0.6480882775613397,
+      "fraud_rate": 0.0015098055791617168
+    }
+  },
+  "refund_frauds": 51,
+  "curve": [
+    {
+      "budget": 0.0005,
+      "recall": {
+        "Rules only": 0.04616895874263261,
+        "New model": 0.3025540275049116,
+        "Old model": 0.0
+      },
+      "alert_rate": {
+        "Rules only": 0.00021950022172488614,
+        "New model": 0.0004731119643935046,
+        "Old model": 0.0004123044705372861
+      }
+    },
+    {
+      "budget": 0.001,
+      "recall": {
+        "Rules only": 0.43418467583497056,
+        "New model": 0.7008840864440079,
+        "Old model": 0.0
+      },
+      "alert_rate": {
+        "Rules only": 0.000990717216974486,
+        "New model": 0.0011308710747650384,
+        "Old model": 0.0011101075402775492
+      }
+    },
+    {
+      "budget": 0.0025,
+      "recall": {
+        "Rules only": 0.8732809430255403,
+        "New model": 0.9867387033398821,
+        "Old model": 0.0014734774066797642
+      },
+      "alert_rate": {
+        "Rules only": 0.003413376758782604,
+        "New model": 0.003259874914535809,
+        "Old model": 0.002786762950142304
+      }
+    },
+    {
+      "budget": 0.005,
+      "recall": {
+        "Rules only": 0.9783889980353635,
+        "New model": 0.9960707269155207,
+        "Old model": 0.008840864440078585
+      },
+      "alert_rate": {
+        "Rules only": 0.004217963720172812,
+        "New model": 0.007351032763374312,
+        "Old model": 0.005434113597297181
+      }
+    },
+    {
+      "budget": 0.01,
+      "recall": {
+        "Rules only": 0.9783889980353635,
+        "New model": 0.9980353634577603,
+        "Old model": 0.026031434184675836
+      },
+      "alert_rate": {
+        "Rules only": 0.004217963720172812,
+        "New model": 0.013625327952611682,
+        "Old model": 0.010653917856491349
+      }
+    }
+  ],
+  "engine": {
+    "payments": 134903,
+    "frauds": 138,
+    "alerts": 166,
+    "frauds_caught": 0,
+    "alert_rate": 0.001230513776565384,
+    "recall": 0.0,
+    "precision": 0.0,
+    "rules_total": 22,
+    "rules_never_able_to_run": [
+      "blocked_device",
+      "blocked_ip",
+      "device_many_cards",
+      "cvv_mismatch",
+      "device_several_cards",
+      "ip_many_cards",
+      "ip_card_country_mismatch",
+      "shipping_billing_mismatch",
+      "proxy_ip",
+      "three_ds_failed",
+      "three_ds_passed"
+    ],
+    "rules_fired": {
+      "high_risk_merchant": 6482,
+      "amount_spike": 1519,
+      "large_amount": 88,
+      "card_rapid_attempts": 15,
+      "card_repeat_declines": 2,
+      "high_daily_spend": 1
+    },
+    "feature_mismatches": 0
+  },
+  "monitoring_old": [
+    {
+      "month": "2017-11",
+      "payments": 135148,
+      "alerts": 374,
+      "alert_rate": 0.0027673365495604818,
+      "frauds": 57,
+      "frauds_caught": 2,
+      "recall": 0.03508771929824561,
+      "score_psi": 0.0008985842542199744,
+      "worst_input": "merchant_frauds_60d",
+      "worst_input_psi": 2.912790105500874
+    },
+    {
+      "month": "2017-12",
+      "payments": 139240,
+      "alerts": 391,
+      "alert_rate": 0.0028081011203677105,
+      "frauds": 196,
+      "frauds_caught": 6,
+      "recall": 0.030612244897959183,
+      "score_psi": 0.00143949339859275,
+      "worst_input": "merchant_frauds_60d",
+      "worst_input_psi": 1.6580307975631265
+    },
+    {
+      "month": "2018-01",
+      "payments": 139498,
+      "alerts": 341,
+      "alert_rate": 0.002444479490745387,
+      "frauds": 141,
+      "frauds_caught": 2,
+      "recall": 0.014184397163120567,
+      "score_psi": 0.00274319079678875,
+      "worst_input": "merchant_frauds_60d",
+      "worst_input_psi": 0.21978634370190647
+    },
+    {
+      "month": "2018-02",
+      "payments": 124952,
+      "alerts": 295,
+      "alert_rate": 0.002360906588129842,
+      "frauds": 181,
+      "frauds_caught": 1,
+      "recall": 0.0055248618784530384,
+      "score_psi": 0.0020338345096364606,
+      "worst_input": "merchant_frauds_60d",
+      "worst_input_psi": 0.04049908523394305
+    },
+    {
+      "month": "2018-03",
+      "payments": 139278,
+      "alerts": 353,
+      "alert_rate": 0.00253449934663048,
+      "frauds": 221,
+      "frauds_caught": 1,
+      "recall": 0.004524886877828055,
+      "score_psi": 0.0013647368082288672,
+      "worst_input": "merchant_frauds_60d",
+      "worst_input_psi": 0.04562010920818199
+    },
+    {
+      "month": "2018-04",
+      "payments": 134910,
+      "alerts": 303,
+      "alert_rate": 0.002245941738937069,
+      "frauds": 260,
+      "frauds_caught": 0,
+      "recall": 0.0,
+      "score_psi": 0.0008653033920109339,
+      "worst_input": "merchant_frauds_60d",
+      "worst_input_psi": 0.01696912881127002
+    },
+    {
+      "month": "2018-05",
+      "payments": 138370,
+      "alerts": 322,
+      "alert_rate": 0.0023270940232709403,
+      "frauds": 166,
+      "frauds_caught": 0,
+      "recall": 0.0,
+      "score_psi": 0.0014415469432481939,
+      "worst_input": "merchant_frauds_60d",
+      "worst_input_psi": 0.037746591319734873
+    },
+    {
+      "month": "2018-06",
+      "payments": 135130,
+      "alerts": 342,
+      "alert_rate": 0.002530896174054614,
+      "frauds": 148,
+      "frauds_caught": 0,
+      "recall": 0.0,
+      "score_psi": 0.0006809669681831879,
+      "worst_input": "merchant_frauds_60d",
+      "worst_input_psi": 0.026088100940526892
+    },
+    {
+      "month": "2018-07",
+      "payments": 139563,
+      "alerts": 357,
+      "alert_rate": 0.002557984566109929,
+      "frauds": 152,
+      "frauds_caught": 0,
+      "recall": 0.0,
+      "score_psi": 0.00044899168416041515,
+      "worst_input": "merchant_frauds_60d",
+      "worst_input_psi": 0.03557170146198524
+    },
+    {
+      "month": "2018-08",
+      "payments": 139873,
+      "alerts": 381,
+      "alert_rate": 0.0027238995374375325,
+      "frauds": 209,
+      "frauds_caught": 2,
+      "recall": 0.009569377990430622,
+      "score_psi": 0.001008835570208805,
+      "worst_input": "merchant_frauds_60d",
+      "worst_input_psi": 0.0264979043649816
+    },
+    {
+      "month": "2018-09",
+      "payments": 134807,
+      "alerts": 322,
+      "alert_rate": 0.0023885999985163975,
+      "frauds": 252,
+      "frauds_caught": 0,
+      "recall": 0.0,
+      "score_psi": 0.00130059102768264,
+      "worst_input": "merchant_frauds_60d",
+      "worst_input_psi": 0.054654087852455825
+    },
+    {
+      "month": "2018-10",
+      "payments": 138510,
+      "alerts": 325,
+      "alert_rate": 0.002346400981878565,
+      "frauds": 177,
+      "frauds_caught": 2,
+      "recall": 0.011299435028248588,
+      "score_psi": 0.0013532301068132982,
+      "worst_input": "merchant_frauds_60d",
+      "worst_input_psi": 0.10408014489542006
+    },
+    {
+      "month": "2018-11",
+      "payments": 135056,
+      "alerts": 373,
+      "alert_rate": 0.002761817320222722,
+      "frauds": 288,
+      "frauds_caught": 89,
+      "recall": 0.3090277777777778,
+      "score_psi": 0.0015930257513216283,
+      "worst_input": "merchant_frauds_60d",
+      "worst_input_psi": 0.0898878281845003
+    },
+    {
+      "month": "2018-12",
+      "payments": 139352,
+      "alerts": 363,
+      "alert_rate": 0.0026049141741776223,
+      "frauds": 225,
+      "frauds_caught": 21,
+      "recall": 0.09333333333333334,
+      "score_psi": 0.0014065124992350842,
+      "worst_input": "merchant_frauds_60d",
+      "worst_input_psi": 0.008213231611408363
+    },
+    {
+      "month": "2019-01",
+      "payments": 139041,
+      "alerts": 364,
+      "alert_rate": 0.002617932839953683,
+      "frauds": 198,
+      "frauds_caught": 0,
+      "recall": 0.0,
+      "score_psi": 0.002035079126620906,
+      "worst_input": "merchant_frauds_60d",
+      "worst_input_psi": 0.1200905570143421
+    },
+    {
+      "month": "2019-02",
+      "payments": 125709,
+      "alerts": 355,
+      "alert_rate": 0.0028239823719860948,
+      "frauds": 156,
+      "frauds_caught": 0,
+      "recall": 0.0,
+      "score_psi": 0.0016001994470113314,
+      "worst_input": "merchant_frauds_60d",
+      "worst_input_psi": 0.05106684929204824
+    },
+    {
+      "month": "2019-03",
+      "payments": 140050,
+      "alerts": 356,
+      "alert_rate": 0.002541949303820064,
+      "frauds": 208,
+      "frauds_caught": 0,
+      "recall": 0.0,
+      "score_psi": 0.0017249029894368193,
+      "worst_input": "merchant_frauds_60d",
+      "worst_input_psi": 0.050041120844984514
+    },
+    {
+      "month": "2019-04",
+      "payments": 134641,
+      "alerts": 331,
+      "alert_rate": 0.0024583893464843547,
+      "frauds": 213,
+      "frauds_caught": 0,
+      "recall": 0.0,
+      "score_psi": 0.0020491155078843524,
+      "worst_input": "merchant_frauds_60d",
+      "worst_input_psi": 0.04830048656873663
+    },
+    {
+      "month": "2019-05",
+      "payments": 138703,
+      "alerts": 288,
+      "alert_rate": 0.002076379025687981,
+      "frauds": 258,
+      "frauds_caught": 0,
+      "recall": 0.0,
+      "score_psi": 0.0030731867324577944,
+      "worst_input": "merchant_frauds_60d",
+      "worst_input_psi": 0.03388155947689249
+    },
+    {
+      "month": "2019-06",
+      "payments": 135623,
+      "alerts": 841,
+      "alert_rate": 0.006201013102497364,
+      "frauds": 204,
+      "frauds_caught": 1,
+      "recall": 0.004901960784313725,
+      "score_psi": 0.001042982029067943,
+      "worst_input": "merchant_frauds_60d",
+      "worst_input_psi": 0.03249911101125314
+    },
+    {
+      "month": "2019-07",
+      "payments": 139528,
+      "alerts": 329,
+      "alert_rate": 0.0023579496588498365,
+      "frauds": 149,
+      "frauds_caught": 0,
+      "recall": 0.0,
+      "score_psi": 0.0015959926648543062,
+      "worst_input": "merchant_frauds_60d",
+      "worst_input_psi": 0.06297658290071279
+    },
+    {
+      "month": "2019-08",
+      "payments": 139913,
+      "alerts": 355,
+      "alert_rate": 0.002537291030854888,
+      "frauds": 242,
+      "frauds_caught": 1,
+      "recall": 0.004132231404958678,
+      "score_psi": 0.0015649024443970699,
+      "worst_input": "merchant_frauds_60d",
+      "worst_input_psi": 0.046977587333374725
+    },
+    {
+      "month": "2019-09",
+      "payments": 134903,
+      "alerts": 271,
+      "alert_rate": 0.002008850803910958,
+      "frauds": 138,
+      "frauds_caught": 1,
+      "recall": 0.007246376811594203,
+      "score_psi": 0.004167137834996892,
+      "worst_input": "merchant_frauds_60d",
+      "worst_input_psi": 0.03754677426389193
+    },
+    {
+      "month": "2019-10",
+      "payments": 138109,
+      "alerts": 320,
+      "alert_rate": 0.002317010477231752,
+      "frauds": 270,
+      "frauds_caught": 0,
+      "recall": 0.0,
+      "score_psi": 0.0018613817308837598,
+      "worst_input": "merchant_frauds_60d",
+      "worst_input_psi": 0.057711155690316776
+    },
+    {
+      "month": "2019-11",
+      "payments": 135153,
+      "alerts": 315,
+      "alert_rate": 0.0023306918825331292,
+      "frauds": 0,
+      "frauds_caught": 0,
+      "recall": null,
+      "score_psi": 0.0017027309018649017,
+      "worst_input": "merchant_frauds_60d",
+      "worst_input_psi": 0.06850220019929694
+    },
+    {
+      "month": "2019-12",
+      "payments": 139602,
+      "alerts": 308,
+      "alert_rate": 0.002206272116445323,
+      "frauds": 0,
+      "frauds_caught": 0,
+      "recall": null,
+      "score_psi": 0.0024147049245013394,
+      "worst_input": "merchant_frauds_60d",
+      "worst_input_psi": 0.07514145780114115
+    },
+    {
+      "month": "2020-01",
+      "payments": 162721,
+      "alerts": 1640,
+      "alert_rate": 0.010078600795226185,
+      "frauds": 0,
+      "frauds_caught": 0,
+      "recall": null,
+      "score_psi": 0.011141559511806093,
+      "worst_input": "merchant_frauds_60d",
+      "worst_input_psi": 0.22341822399472044
+    },
+    {
+      "month": "2020-02",
+      "payments": 157956,
+      "alerts": 2186,
+      "alert_rate": 0.01383929701942313,
+      "frauds": 0,
+      "frauds_caught": 0,
+      "recall": null,
+      "score_psi": 0.01569644075558848,
+      "worst_input": "merchant_frauds_60d",
+      "worst_input_psi": 2.912790105500874
+    }
+  ],
+  "monitoring_new": [
+    {
+      "month": "2018-12",
+      "payments": 139352,
+      "alerts": 321,
+      "alert_rate": 0.0023035191457603764,
+      "frauds": 225,
+      "frauds_caught": 197,
+      "recall": 0.8755555555555555,
+      "score_psi": 0.0017741807235185313,
+      "worst_input": "merchant_frauds_60d",
+      "worst_input_psi": 0.06276771060112823
+    },
+    {
+      "month": "2019-01",
+      "payments": 139041,
+      "alerts": 388,
+      "alert_rate": 0.002790543796434145,
+      "frauds": 198,
+      "frauds_caught": 197,
+      "recall": 0.9949494949494949,
+      "score_psi": 0.010622460723741237,
+      "worst_input": "merchant_frauds_60d",
+      "worst_input_psi": 0.19569195739543332
+    },
+    {
+      "month": "2019-02",
+      "payments": 125709,
+      "alerts": 349,
+      "alert_rate": 0.0027762530924595693,
+      "frauds": 156,
+      "frauds_caught": 154,
+      "recall": 0.9871794871794872,
+      "score_psi": 0.00999257388786683,
+      "worst_input": "merchant_frauds_60d",
+      "worst_input_psi": 0.10537231811956085
+    },
+    {
+      "month": "2019-03",
+      "payments": 140050,
+      "alerts": 466,
+      "alert_rate": 0.0033273830774723312,
+      "frauds": 208,
+      "frauds_caught": 204,
+      "recall": 0.9807692307692307,
+      "score_psi": 6.0583518614980034e-05,
+      "worst_input": "merchant_frauds_60d",
+      "worst_input_psi": 0.011636407818946589
+    },
+    {
+      "month": "2019-04",
+      "payments": 134641,
+      "alerts": 451,
+      "alert_rate": 0.003349648324061764,
+      "frauds": 213,
+      "frauds_caught": 210,
+      "recall": 0.9859154929577465,
+      "score_psi": 0.00014008211592841436,
+      "worst_input": "merchant_frauds_60d",
+      "worst_input_psi": 0.025526496858006044
+    },
+    {
+      "month": "2019-05",
+      "payments": 138703,
+      "alerts": 536,
+      "alert_rate": 0.003864372075585964,
+      "frauds": 258,
+      "frauds_caught": 252,
+      "recall": 0.9767441860465116,
+      "score_psi": 0.0007043168086936941,
+      "worst_input": "merchant_frauds_60d",
+      "worst_input_psi": 0.04877512188819179
+    },
+    {
+      "month": "2019-06",
+      "payments": 135623,
+      "alerts": 526,
+      "alert_rate": 0.003878398206793833,
+      "frauds": 204,
+      "frauds_caught": 203,
+      "recall": 0.9950980392156863,
+      "score_psi": 0.0013433656329019602,
+      "worst_input": "merchant_frauds_60d",
+      "worst_input_psi": 0.06490631123494979
+    },
+    {
+      "month": "2019-07",
+      "payments": 139528,
+      "alerts": 427,
+      "alert_rate": 0.003060317642337022,
+      "frauds": 149,
+      "frauds_caught": 148,
+      "recall": 0.9932885906040269,
+      "score_psi": 0.00032751999788653097,
+      "worst_input": "merchant_frauds_60d",
+      "worst_input_psi": 0.06995402211052906
+    },
+    {
+      "month": "2019-08",
+      "payments": 139913,
+      "alerts": 545,
+      "alert_rate": 0.0038952777797631385,
+      "frauds": 242,
+      "frauds_caught": 239,
+      "recall": 0.987603305785124,
+      "score_psi": 0.00016272996920602373,
+      "worst_input": "merchant_frauds_60d",
+      "worst_input_psi": 0.04478316999086991
+    },
+    {
+      "month": "2019-09",
+      "payments": 134903,
+      "alerts": 274,
+      "alert_rate": 0.0020310890046922603,
+      "frauds": 138,
+      "frauds_caught": 138,
+      "recall": 1.0,
+      "score_psi": 0.00019748939580522865,
+      "worst_input": "merchant_frauds_60d",
+      "worst_input_psi": 0.022608943632696363
+    },
+    {
+      "month": "2019-10",
+      "payments": 138109,
+      "alerts": 454,
+      "alert_rate": 0.0032872586145725477,
+      "frauds": 270,
+      "frauds_caught": 264,
+      "recall": 0.9777777777777777,
+      "score_psi": 0.00020168213150089168,
+      "worst_input": "merchant_frauds_60d",
+      "worst_input_psi": 0.05084730788261797
+    },
+    {
+      "month": "2019-11",
+      "payments": 135153,
+      "alerts": 144,
+      "alert_rate": 0.001065459146300859,
+      "frauds": 0,
+      "frauds_caught": 0,
+      "recall": null,
+      "score_psi": 0.00037194907008061666,
+      "worst_input": "merchant_frauds_60d",
+      "worst_input_psi": 0.051088553926265864
+    },
+    {
+      "month": "2019-12",
+      "payments": 139602,
+      "alerts": 202,
+      "alert_rate": 0.0014469706737725821,
+      "frauds": 0,
+      "frauds_caught": 0,
+      "recall": null,
+      "score_psi": 0.00032291366916803606,
+      "worst_input": "merchant_payments_60d",
+      "worst_input_psi": 0.01855787988902769
+    },
+    {
+      "month": "2020-01",
+      "payments": 162721,
+      "alerts": 159,
+      "alert_rate": 0.0009771326380737582,
+      "frauds": 0,
+      "frauds_caught": 0,
+      "recall": null,
+      "score_psi": 0.00036906783704070877,
+      "worst_input": "is_new_mcc",
+      "worst_input_psi": 0.10728185092910614
+    },
+    {
+      "month": "2020-02",
+      "payments": 157956,
+      "alerts": 147,
+      "alert_rate": 0.0009306389121021044,
+      "frauds": 0,
+      "frauds_caught": 0,
+      "recall": null,
+      "score_psi": 0.010142495567595028,
+      "worst_input": "merchant_frauds_60d",
+      "worst_input_psi": 2.225877919758666
+    }
+  ]
+}

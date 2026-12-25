@@ -1,0 +1,79 @@
+# The issue log for customer A. Each issue carries the query that proves it, so
+# the numbers in results/customer_a_issues.md are never typed by hand.
+issues:
+  - id: A-01
+    title: Fraud labels are missing for whole periods
+    severity: high
+    evidence: "{0} purchases from January to October 2017 with {1} labelled frauds, and {2} purchases after 27 October 2019 with {3}"
+    sql: "select count(*) filter (event_ts >= '2017-01-01' and event_ts < '2017-11-01'), coalesce(sum(is_fraud::int) filter (event_ts >= '2017-01-01' and event_ts < '2017-11-01'), 0), count(*) filter (event_ts >= '2019-10-28'), coalesce(sum(is_fraud::int) filter (event_ts >= '2019-10-28'), 0) from transactions where txn_type = 'purchase'"
+    impact: A model trained on these months learns that fraud is genuine.
+    action: Months excluded from every training and test window. Ask the customer how and when fraud is confirmed.
+  - id: A-02
+    title: The type of fraud changed completely
+    severity: high
+    evidence: "{0} of purchase fraud was online in 2016 and {1} in 2019. Foreign in-person frauds went from {2} to {3}"
+    sql: "with p as (select year(event_ts) y, count(*) n, sum((channel = 'ecommerce')::int) o, sum((merchant_country <> 'US' and channel = 'card_present')::int) f from transactions where is_fraud and txn_type = 'purchase' and year(event_ts) in (2016, 2019) group by 1) select max(round(100 * o / n) || '%') filter (y = 2016), max(round(100 * o / n) || '%') filter (y = 2019), max(coalesce(f, 0)) filter (y = 2016), max(f) filter (y = 2019) from p"
+    impact: A model trained on 2015 and 2016 has never seen the fraud of 2019.
+    action: Train on recent data and track fraud caught every month. See the model report.
+  - id: A-03
+    title: Full card numbers and security codes in the card file
+    severity: high
+    evidence: "{0} cards sent with a full card number and a CVV"
+    sql: "select count(*) from raw_cards where length(\"Card Number\") >= 13 and \"CVV\" is not null"
+    impact: With real cards, storing a CVV after authorisation is not allowed under PCI DSS.
+    action: Numbers replaced by salted tokens and CVV never loaded into the target table. Ask the customer to send tokens only.
+  - id: A-04
+    title: Negative amounts have no stated meaning
+    severity: medium
+    evidence: "{0} negative amounts, {1} of them at service stations and convenience shops (MCC 5541 and 5499), and {2} labelled as fraud"
+    sql: "select count(*), round(100 * avg((mcc in ('5541', '5499'))::int)) || '%', sum(is_fraud::int) from transactions where txn_type = 'refund'"
+    impact: Counted as purchases, they would distort spend and averages. Left out, their fraud is not scored.
+    action: Loaded as refunds and not scored. Ask whether they are refunds or released fuel pre-authorisations.
+  - id: A-05
+    title: ZIP codes sent as decimal numbers
+    severity: medium
+    evidence: "{0} codes such as 91750.0, of which {1} lost a leading zero"
+    sql: "select count(*), count(*) filter (length(split_part(\"Zip\", '.', 1)) < 5) from raw_transactions where \"Zip\" like '%.0'"
+    impact: New England and New Jersey codes would not match any reference list.
+    action: Decimal removed and leading zeros restored.
+  - id: A-06
+    title: Country names inside the state column
+    severity: medium
+    evidence: "{0} rows with a country name in place of a state, from {1} countries"
+    sql: "select count(*), count(distinct \"Merchant State\") from raw_transactions where length(\"Merchant State\") > 2"
+    impact: Foreign payments, where most recent fraud is, would look like unknown US states.
+    action: Split into separate country and region fields.
+  - id: A-07
+    title: No location for online payments
+    severity: medium
+    evidence: "{0} online payments, none with a merchant country"
+    sql: "select count(*) from transactions where channel = 'ecommerce' and merchant_country is null"
+    impact: Rules on merchant country cannot see foreign online merchants.
+    action: Ask for the acquirer or merchant country code.
+  - id: A-08
+    title: No time zone, and minute precision only
+    severity: medium
+    evidence: "{0} purchases share a card and a minute with another purchase"
+    sql: "select coalesce(sum(n), 0)::bigint from (select count(*) n from transactions where txn_type = 'purchase' group by card_id, event_ts having count(*) > 1)"
+    impact: The order of rapid payments is unclear, and hours abroad may be local or home time.
+    action: File order used to break ties. Ask for UTC timestamps with seconds.
+  - id: A-09
+    title: No transaction ID, currency, device, IP address or 3-D Secure result
+    severity: medium
+    evidence: "11 of the 22 starter rules cannot run"
+    impact: Online fraud controls that depend on device and authentication are not possible.
+    action: IDs generated and US dollars assumed. Ask for these fields in the next delivery.
+  - id: A-10
+    title: Exact duplicate rows
+    severity: low
+    evidence: "{0} rows repeat an earlier row in every column"
+    sql: "select count(*) from rejects where reject_reason = 'duplicate_row'"
+    impact: Would inflate attempt counts slightly. Without an ID, two genuine identical payments look the same.
+    action: Moved to the rejects table, not deleted.
+  - id: A-11
+    title: Payments outside the card's valid dates
+    severity: low
+    evidence: "{0} payments before the month the card was opened and {1} after the month it expired"
+    sql: "select count(*) filter (make_date(t.\"Year\"::int, t.\"Month\"::int, 1) < strptime(k.\"Acct Open Date\", '%m/%Y')), count(*) filter (make_date(t.\"Year\"::int, t.\"Month\"::int, 1) > strptime(k.\"Expires\", '%m/%Y')) from raw_transactions t join raw_cards k on t.\"User\" = k.\"User\" and t.\"Card\" = k.\"CARD INDEX\""
+    impact: The card file may describe a replacement card, not the one used.
+    action: Rows kept. Card age is not used as a feature.

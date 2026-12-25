@@ -1,0 +1,45 @@
+# Settings for the full run. Dates are inclusive.
+database: data/work.duckdb
+raw_dir: data/raw
+
+customers:
+  a:
+    name: Customer A (card issuer)
+    mapping: mappings/customer_a.yaml
+    files:
+      raw_transactions: credit_card_transactions-ibm_v2.csv
+      raw_cards: sd254_cards.csv
+      raw_users: sd254_users.csv
+    download: https://www.kaggle.com/api/v1/datasets/download/ealtman2019/credit-card-transactions
+  b:
+    name: Customer B (European bank)
+    mapping: mappings/customer_b.yaml
+    files:
+      raw_transactions: creditcard.csv
+    download: https://www.kaggle.com/api/v1/datasets/download/mlg-ulb/creditcardfraud
+
+# Features are only needed from here on; earlier rows still count for
+# "has this card used this merchant before".
+features_from: 2015-03-01
+
+# Chosen after the health check. Customer A's purchases have no fraud labels from
+# January to October 2017 or after 27 October 2019. Those months would teach a
+# model that fraud is genuine, so no window touches them.
+#
+# The tuning window ends a month before the test starts, because December's
+# frauds would not have been confirmed yet on 1 January 2019.
+windows:
+  old_train: [2015-04-01, 2016-12-31]  # for the model that is left to age
+  train: [2018-01-01, 2018-08-31]
+  tune: [2018-09-01, 2018-11-30]
+  test: [2019-01-01, 2019-10-27]
+
+# The starter rules engine is replayed on this month, after a month of warm-up.
+engine_replay: {warm_up: 2019-08-01, start: 2019-09-01, end: 2019-09-30}
+
+# Share of purchases the customer's team can look at. An assumption to agree
+# with the customer, not a figure from the data.
+alert_budget: 0.0025
+curve_budgets: [0.0005, 0.001, 0.0025, 0.005, 0.01]
+# Fraud on a payment is assumed to be confirmed this many days later.
+label_delay_days: 30

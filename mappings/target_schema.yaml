@@ -1,0 +1,25 @@
+# The target schema for card payments.
+#
+# This is our own design. It is NOT Featurespace's or Visa's schema, which are
+# only available to their customers.
+version: "1.0"
+fields:
+  txn_id:            {type: VARCHAR,       required: true,  description: Unique ID of the transaction}
+  event_ts:          {type: TIMESTAMP,     required: true,  description: When the payment was attempted}
+  card_id:           {type: VARCHAR,       required: true,  description: "Card token. Never a card number"}
+  amount:            {type: "DECIMAL(12,2)", required: true, description: "Amount in major units, negative for refunds"}
+  currency:          {type: VARCHAR,       required: true,  description: ISO 4217 code}
+  txn_type:          {type: VARCHAR,       required: true,  description: purchase or refund, allowed: [purchase, refund]}
+  channel:           {type: VARCHAR,       required: false, description: ecommerce or card_present, allowed: [ecommerce, card_present]}
+  entry_mode:        {type: VARCHAR,       required: false, description: "chip, swipe or online", allowed: [chip, swipe, online]}
+  merchant_id:       {type: VARCHAR,       required: false, description: Merchant identifier}
+  mcc:               {type: VARCHAR,       required: false, description: Four-digit merchant category code}
+  merchant_city:     {type: VARCHAR,       required: false, description: Merchant city}
+  merchant_region:   {type: VARCHAR,       required: false, description: US state}
+  merchant_country:  {type: VARCHAR,       required: false, description: "US, or the country name as sent"}
+  merchant_zip:      {type: VARCHAR,       required: false, description: Five-digit US ZIP code}
+  card_home_region:  {type: VARCHAR,       required: false, description: "Cardholder's home state"}
+  is_prepaid:        {type: BOOLEAN,       required: false, description: Card is prepaid}
+  issuer_approved:   {type: BOOLEAN,       required: false, description: "Issuer's answer, known only after authorisation"}
+  cvv_result:        {type: VARCHAR,       required: false, description: "no_match when the issuer reported a bad code", allowed: [match, no_match]}
+  is_fraud:          {type: BOOLEAN,       required: true,  description: "Confirmed fraud label, known only later"}

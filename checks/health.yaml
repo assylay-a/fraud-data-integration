@@ -1,0 +1,20 @@
+# Each check is one SQL query returning one number, compared with a limit.
+# block: the data cannot be used until fixed.  warn: usable with a condition.
+checks:
+  - {id: missing_card_id, severity: block, max: 0, sql: "select coalesce(avg((card_id is null)::int), 1) from transactions", meaning: Share of rows without a card token. Behaviour cannot be profiled without it.}
+  - {id: missing_event_ts, severity: block, max: 0, sql: "select coalesce(avg((event_ts is null)::int), 1) from transactions", meaning: Share of rows without a usable timestamp.}
+  - {id: missing_label, severity: block, max: 0, sql: "select coalesce(avg((is_fraud is null)::int), 1) from transactions", meaning: Share of rows without a fraud label.}
+  - {id: duplicate_txn_id, severity: block, max: 0, sql: "select count(*) - count(distinct txn_id) from transactions", meaning: Repeated transaction IDs.}
+  - {id: card_number_exposed, severity: block, max: 0, sql: "select count(*) from (select distinct card_id from transactions) where card_id not like 'tok_%'", meaning: Card IDs that are not tokens.}
+  - {id: reject_rate, severity: block, max: 0.01, sql: "select (select count(*) from rejects) / (select count(*) from staged)", meaning: Share of source rows rejected.}
+  - {id: unreconciled_rows, severity: block, max: 0, sql: "select abs((select count(*) from raw_transactions) - (select count(*) from transactions) - (select count(*) from rejects))", meaning: Source rows that are neither loaded nor rejected.}
+  - {id: fraud_count, severity: block, min: 1000, sql: "select count(*) from transactions where is_fraud", meaning: Confirmed frauds. Our minimum for a separate train and test period.}
+  - {id: history_days, severity: block, min: 180, sql: "select coalesce(date_diff('day', min(event_ts), max(event_ts)), 0) from transactions", meaning: Days between the first and last payment.}
+  - {id: months_without_fraud, severity: warn, max: 0, sql: "select count(*) from (select date_trunc('month', event_ts) m from transactions where event_ts >= (select min(event_ts) from transactions where is_fraud) group by 1 having count(*) >= {busy_month} and sum(is_fraud::int) = 0)", meaning: Busy months after the first fraud with no fraud at all. Usually missing labels.}
+  - {id: days_after_last_fraud, severity: warn, max: 30, sql: "select coalesce(date_diff('day', max(event_ts) filter (is_fraud), max(event_ts)), 0) from transactions", meaning: Days of data after the last labelled fraud.}
+  - {id: refund_share, severity: warn, max: 0.02, sql: "select avg((txn_type = 'refund')::int) from transactions", meaning: Share of negative amounts. Their meaning needs confirming.}
+  - {id: fraud_on_refunds, severity: warn, max: 0, sql: "select count(*) from transactions where is_fraud and txn_type = 'refund'", meaning: Frauds on negative amounts. They are not scored as purchases.}
+  - {id: zero_amount, severity: warn, max: 0.001, sql: "select avg((amount = 0)::int) from transactions", meaning: Share of zero amounts. May be card checks and not payments.}
+  - {id: missing_mcc, severity: warn, max: 0.01, sql: "select avg((mcc is null)::int) from transactions", meaning: Share of rows without a merchant category.}
+  - {id: missing_channel, severity: warn, max: 0.01, sql: "select avg((channel is null)::int) from transactions", meaning: Share of rows without a channel.}
+  - {id: missing_country, severity: warn, max: 0.05, sql: "select avg((merchant_country is null)::int) from transactions", meaning: Share of rows without a merchant country.}

@@ -1,0 +1,18 @@
+# Candidate behavioural rules for customer A, written on the feature table.
+#
+# {x} is a threshold. strategy.py tries each value in `grid` and keeps the
+# rules that catch the most fraud for the alerts they cost.
+min_precision: 0.05   # a rule must be right at least once in 20 extra alerts
+min_new_frauds: 10    # ignore rules that add almost nothing
+rules:
+  - {id: foreign_in_person, description: In-person payment outside the US, when: "is_foreign and not is_online"}
+  - {id: foreign_amount, description: "Foreign payment of at least {x}", when: "is_foreign and amount >= {x}", grid: [25, 50, 100, 200, 400]}
+  - {id: foreign_new_merchant, description: Foreign merchant the card has never used, when: "is_foreign and is_new_merchant"}
+  - {id: foreign_burst, description: "Foreign payment, and at least {x} attempts on the card in 24 hours", when: "is_foreign and card_attempts_24h >= {x}", grid: [2, 3, 4, 6]}
+  - {id: foreign_risky_merchant, description: "Foreign merchant with at least {x} confirmed frauds in 60 days", when: "is_foreign and merchant_frauds_60d >= {x}", grid: [1, 2, 5, 10]}
+  - {id: risky_merchant_rate, description: "Merchant where at least {x} of recent payments were fraud", when: "merchant_frauds_60d >= 3 and merchant_frauds_60d / merchant_payments_60d >= {x}", grid: [0.05, 0.1, 0.2, 0.4]}
+  - {id: moved_too_fast, description: "Card used in person in two states or countries within 3 hours, at a new merchant", when: "moved_too_fast and is_new_merchant"}
+  - {id: new_merchant_burst, description: "At least {x} new merchants on the card in 24 hours", when: "card_new_merchants_24h >= {x}", grid: [2, 3, 4, 5]}
+  - {id: online_new_merchant_spike, description: "Online at a new merchant, at least {x} times the card's average", when: "is_online and is_new_merchant and amount_vs_card_average >= {x}", grid: [1, 2, 3, 5]}
+  - {id: decline_then_spend, description: "Payment of 100 or more after at least {x} declines in 24 hours", when: "card_declines_24h >= {x} and amount >= 100", grid: [1, 2, 3]}
+  - {id: spike_new_category, description: "First use of a merchant category, at least {x} times the card's average", when: "is_new_mcc and amount_vs_card_average >= {x}", grid: [2, 3, 5]}

@@ -1,0 +1,40 @@
+# Customer A: IBM synthetic card transactions.
+# Each target field has a SQL expression over the source (t = transactions,
+# k = cards, u = users). `status` says how sure the mapping is:
+#   confirmed   the source defines it
+#   assumed     our reading; the customer must confirm it
+#   unavailable the source has nothing for it
+customer: a
+source: >
+  (select row_number() over () as source_row, * from raw_transactions) t
+  left join raw_cards k on t."User" = k."User" and t."Card" = k."CARD INDEX"
+  left join (select row_number() over () - 1 as user_index, * from raw_users) u
+    on t."User" = u.user_index::varchar
+
+fields:
+  txn_id: {expr: "'A' || lpad(t.source_row::varchar, 9, '0')", status: assumed, note: The source has no transaction ID. Made from the row number.}
+  event_ts: {expr: "try_strptime(t.\"Year\" || '-' || t.\"Month\" || '-' || t.\"Day\" || ' ' || t.\"Time\", '%Y-%m-%d %H:%M')", status: assumed, note: "Four columns joined. Minute precision, and no time zone in the source."}
+  card_id: {expr: "'tok_' || left(sha256(getvariable('token_salt') || k.\"Card Number\"), 20)", status: confirmed, note: "Full card number replaced by a salted token. CVV and expiry are never carried over."}
+  amount: {expr: "try_cast(replace(t.\"Amount\", '$', '') as decimal(12,2))", status: confirmed, note: "Text such as $134.09"}
+  currency: {expr: "'USD'", status: assumed, note: "No currency column. All amounts show $, foreign ones included."}
+  txn_type: {expr: "case when t.\"Amount\" like '$-%' then 'refund' else 'purchase' end", status: assumed, note: "Negative amounts read as refunds. Many are at fuel merchants, so they may be pre-authorisation releases."}
+  channel: {expr: "case t.\"Use Chip\" when 'Online Transaction' then 'ecommerce' when 'Chip Transaction' then 'card_present' when 'Swipe Transaction' then 'card_present' end", status: confirmed}
+  entry_mode: {expr: "case t.\"Use Chip\" when 'Online Transaction' then 'online' when 'Chip Transaction' then 'chip' when 'Swipe Transaction' then 'swipe' end", status: confirmed}
+  merchant_id: {expr: "'m' || t.\"Merchant Name\"", status: confirmed, note: The source sends a hash that can be negative.}
+  mcc: {expr: "t.\"MCC\"", status: confirmed}
+  merchant_city: {expr: "case when t.\"Use Chip\" <> 'Online Transaction' then t.\"Merchant City\" end", status: confirmed}
+  merchant_region: {expr: "case when length(t.\"Merchant State\") = 2 then t.\"Merchant State\" end", status: confirmed, note: The state column holds a country name for foreign merchants.}
+  merchant_country: {expr: "case when length(t.\"Merchant State\") = 2 then 'US' else t.\"Merchant State\" end", status: confirmed, note: "Empty for online payments, so foreign online merchants are invisible."}
+  merchant_zip: {expr: "lpad(split_part(t.\"Zip\", '.', 1), 5, '0')", status: confirmed, note: "Sent as a decimal number (91750.0), which drops leading zeros. Restored."}
+  card_home_region: {expr: "u.\"State\"", status: assumed, note: Current address only. Past moves are not visible.}
+  is_prepaid: {expr: "k.\"Card Type\" = 'Debit (Prepaid)'", status: confirmed}
+  issuer_approved: {expr: "coalesce(t.\"Errors?\", '') = ''", status: assumed, note: "Any error is read as a decline, technical glitches included."}
+  cvv_result: {expr: "case when t.\"Errors?\" like '%Bad CVV%' then 'no_match' end", status: confirmed, note: The source never reports a match.}
+  is_fraud: {expr: "case t.\"Is Fraud?\" when 'Yes' then true when 'No' then false end", status: confirmed}
+
+# First matching reason wins. Rejected rows are kept in the `rejects` table.
+rejects:
+  duplicate_row: "row_number() over (partition by {all_source_columns} order by source_row) > 1"
+  card_not_found: "card_id is null"
+  bad_amount: "amount is null"
+  bad_timestamp: "event_ts is null"

@@ -1,0 +1,31 @@
+# Customer B: ULB credit card fraud data, real and anonymised.
+customer: b
+source: "(select row_number() over () as source_row, * from raw_transactions) t"
+
+fields:
+  txn_id: {expr: "'B' || lpad(t.source_row::varchar, 9, '0')", status: assumed, note: The source has no transaction ID. Made from the row number.}
+  event_ts: {expr: "null", status: unavailable, note: "Only seconds since the first payment. The publisher gives September 2013 but no start date."}
+  card_id: {expr: "null", status: unavailable, note: No card or customer identifier of any kind.}
+  amount: {expr: "try_cast(t.\"Amount\" as decimal(12,2))", status: confirmed}
+  currency: {expr: "'EUR'", status: assumed, note: European cardholders. The file does not state a currency.}
+  txn_type: {expr: "'purchase'", status: assumed, note: No negative amounts.}
+  channel: {expr: "null", status: unavailable}
+  entry_mode: {expr: "null", status: unavailable}
+  merchant_id: {expr: "null", status: unavailable}
+  mcc: {expr: "null", status: unavailable}
+  merchant_city: {expr: "null", status: unavailable}
+  merchant_region: {expr: "null", status: unavailable}
+  merchant_country: {expr: "null", status: unavailable}
+  merchant_zip: {expr: "null", status: unavailable}
+  card_home_region: {expr: "null", status: unavailable}
+  is_prepaid: {expr: "null", status: unavailable}
+  issuer_approved: {expr: "null", status: unavailable}
+  cvv_result: {expr: "null", status: unavailable}
+  is_fraud: {expr: "t.\"Class\" = '1'", status: confirmed}
+
+unmapped:
+  V1 to V28: Principal components. The original fields cannot be recovered.
+
+rejects:
+  duplicate_row: "row_number() over (partition by {all_source_columns} order by source_row) > 1"
+  bad_amount: "amount is null"
