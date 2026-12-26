@@ -4,6 +4,8 @@ This project takes raw card data from two simulated customers, maps it to one sc
 
 **Main finding:** fraud in the larger dataset moved from online payments to in-person payments abroad. A model trained before the move caught 3 of 2,036 frauds. The same model trained on recent data caught 2,009.
 
+Made by [Assylay Amangeldiyeva](https://github.com/assylay-a) with the help of Claude, Anthropic's AI assistant.
+
 Customer summary: [English](docs/customer-summary.en.md) · [Русский](docs/customer-summary.ru.md)
 
 **Contents:** [1. Data sources](#1-data-sources) · [2. Methods](#2-methods) · [3. Results](#3-results) · [4. Discussion](#4-discussion) · [5. Run it](#5-run-it) · [6. Repository guide](#6-repository-guide) · [References](#references)
